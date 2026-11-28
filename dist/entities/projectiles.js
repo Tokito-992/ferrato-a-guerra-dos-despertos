@@ -1,5 +1,5 @@
 /** Projéteis e zonas de perigo (magma, singularidade, raios, fendas...). */
-import { clamp, rectsOverlap, TAU } from '../core/math.js?v=d7bd45e88846';
+import { clamp, rectsOverlap, TAU } from '../core/math.js?v=f9b7da500a2e';
 export class Projectile {
     constructor(def) {
         this.spinAngle = 0;

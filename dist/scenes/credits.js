@@ -1,9 +1,9 @@
 /** Créditos finais com rolagem cinematográfica. */
-import { TITLE_THEME_INDEX } from '../core/audio.js?v=d7bd45e88846';
-import { CREDITS, TITLE_QUOTE } from '../data/story.js?v=d7bd45e88846';
-import { clamp, hexToRgba } from '../core/math.js?v=d7bd45e88846';
-import { drawTitleBackground } from '../render/backgrounds.js?v=d7bd45e88846';
-import { FONTS, label } from '../render/theme.js?v=d7bd45e88846';
+import { TITLE_THEME_INDEX } from '../core/audio.js?v=f9b7da500a2e';
+import { CREDITS, TITLE_QUOTE } from '../data/story.js?v=f9b7da500a2e';
+import { clamp, hexToRgba } from '../core/math.js?v=f9b7da500a2e';
+import { drawTitleBackground } from '../render/backgrounds.js?v=f9b7da500a2e';
+import { FONTS, label } from '../render/theme.js?v=f9b7da500a2e';
 const LINE_H = 78;
 export class CreditsScene {
     constructor(game) {

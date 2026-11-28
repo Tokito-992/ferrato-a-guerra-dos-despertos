@@ -1,5 +1,5 @@
 /** Entrada de teclado, mouse, toque e controle com noções de "pressionado neste frame". */
-import { BINDABLE_ACTIONS, defaultBindings } from './bindings.js?v=d7bd45e88846';
+import { BINDABLE_ACTIONS, defaultBindings, defaultBindingsP2 } from './bindings.js?v=f9b7da500a2e';
 function emptyRemoteState() {
     return { enabled: false, down: new Set(), pressed: new Set() };
 }
@@ -39,6 +39,15 @@ export class Input {
             pressed: new Set(),
             released: new Set(),
         };
+        /** Estado do P2 quando o co-op local usa o teclado em vez do 2º controle. */
+        this.p2Enabled = false;
+        this.p2State = {
+            raw: new Set(),
+            down: new Set(),
+            pressed: new Set(),
+            released: new Set(),
+        };
+        this.p2Keymap = new Map();
         this.virtualDown = new Set();
         this.virtualPressed = new Set();
         this.virtualReleased = new Set();
@@ -85,6 +94,20 @@ export class Input {
                 }
                 return;
             }
+            // Co-op no teclado: as teclas do P2 nunca alimentam o P1.
+            if (this.p2Enabled) {
+                const p2Action = this.p2Keymap.get(e.code);
+                if (p2Action) {
+                    e.preventDefault();
+                    this.fireGesture();
+                    this.rawPressed.add(e.code);
+                    if (!this.p2State.raw.has(e.code))
+                        this.p2State.pressed.add(p2Action);
+                    this.p2State.raw.add(e.code);
+                    this.p2State.down.add(p2Action);
+                    return;
+                }
+            }
             const action = this.keymap.get(e.code);
             this.fireGesture();
             this.rawPressed.add(e.code);
@@ -102,6 +125,24 @@ export class Input {
             this.state.down.add(action);
         };
         this.handleKeyUp = (e) => {
+            if (this.p2Enabled) {
+                const p2Action = this.p2Keymap.get(e.code);
+                if (p2Action) {
+                    this.p2State.raw.delete(e.code);
+                    let p2StillDown = false;
+                    for (const [code, act] of this.p2Keymap) {
+                        if (act === p2Action && this.p2State.raw.has(code)) {
+                            p2StillDown = true;
+                            break;
+                        }
+                    }
+                    if (!p2StillDown) {
+                        this.p2State.down.delete(p2Action);
+                        this.p2State.released.add(p2Action);
+                    }
+                    return;
+                }
+            }
             const action = this.keymap.get(e.code);
             this.state.raw.delete(e.code);
             if (!action)
@@ -122,6 +163,8 @@ export class Input {
         this.handleBlur = () => {
             this.state.raw.clear();
             this.state.down.clear();
+            this.p2State.raw.clear();
+            this.p2State.down.clear();
             this.rawPressed.clear();
             this.mouseButtonsDown.clear();
             this.releaseAllVirtual();
@@ -225,6 +268,7 @@ export class Input {
         };
         this.canvas = canvas;
         this.setBindings(this.bindings);
+        this.setBindingsP2(defaultBindingsP2());
         this.touchMode =
             'ontouchstart' in window ||
                 (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0) ||
@@ -262,6 +306,20 @@ export class Input {
         }
         // Escape é reservado para cancelar/voltar em qualquer tela.
         this.keymap.set('Escape', 'pause');
+    }
+    /** Atualiza as teclas do jogador 2 no co-op local por teclado. */
+    setBindingsP2(bindings) {
+        this.p2Keymap.clear();
+        for (const action of BINDABLE_ACTIONS) {
+            for (const code of bindings[action].keyboard) {
+                if (!this.p2Keymap.has(code))
+                    this.p2Keymap.set(code, action);
+            }
+        }
+        this.p2State.raw.clear();
+        this.p2State.down.clear();
+        this.p2State.pressed.clear();
+        this.p2State.released.clear();
     }
     /** Captura o próximo botão pressionado (usado pela tela de controles). */
     captureNext(device, callback) {
@@ -467,7 +525,7 @@ export class Input {
                 this.pads[0].down.has(action) ||
                 this.mouseActionDown(action));
         }
-        return this.pads[1].down.has(action);
+        return (this.pads[1].down.has(action) || (this.p2Enabled && this.p2State.down.has(action)));
     }
     pressed(action, player = 0) {
         if (this.remote[player].enabled)
@@ -478,7 +536,7 @@ export class Input {
                 this.pads[0].pressed.has(action) ||
                 this.mouseActionPressed(action));
         }
-        return this.pads[1].pressed.has(action);
+        return (this.pads[1].pressed.has(action) || (this.p2Enabled && this.p2State.pressed.has(action)));
     }
     released(action, player = 0) {
         if (this.remote[player].enabled)
@@ -489,7 +547,25 @@ export class Input {
                 this.pads[0].released.has(action) ||
                 this.mouseActionReleased(action));
         }
-        return this.pads[1].released.has(action);
+        return (this.pads[1].released.has(action) ||
+            (this.p2Enabled && this.p2State.released.has(action)));
+    }
+    /** Liga o co-op no teclado: as teclas do P2 passam a alimentar o jogador 2. */
+    setKeyboardP2(enabled) {
+        if (this.p2Enabled === enabled)
+            return;
+        this.p2Enabled = enabled;
+        this.p2State.raw.clear();
+        this.p2State.down.clear();
+        this.p2State.pressed.clear();
+        this.p2State.released.clear();
+    }
+    get keyboardP2Enabled() {
+        return this.p2Enabled;
+    }
+    /** Verdadeiro quando o jogador 2 tem alguma entrada disponível. */
+    playerTwoReady() {
+        return this.padSlots[1] !== null || this.p2Enabled;
     }
     /** Limpa eventos de frame. Chamar ao final de cada atualização. */
     endFrame() {
@@ -501,6 +577,8 @@ export class Input {
         this.pads[0].released.clear();
         this.pads[1].pressed.clear();
         this.pads[1].released.clear();
+        this.p2State.pressed.clear();
+        this.p2State.released.clear();
         // A entrada remota é acumulada até a cena consumi-la neste frame.
         this.remote[0].pressed.clear();
         this.remote[1].pressed.clear();
@@ -527,6 +605,10 @@ export class Input {
         this.pads[0].released.clear();
         this.pads[1].pressed.clear();
         this.pads[1].released.clear();
+        this.p2State.raw.clear();
+        this.p2State.down.clear();
+        this.p2State.pressed.clear();
+        this.p2State.released.clear();
         this.remote[0].pressed.clear();
         this.remote[1].pressed.clear();
         this.padRepeat[0].clear();

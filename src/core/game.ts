@@ -146,6 +146,7 @@ export class Game {
     this.input = new Input(canvas);
     this.save = loadSave();
     this.input.setBindings(this.save.bindings);
+    this.input.setBindingsP2(this.save.bindingsP2);
     this.audio.setMuted(this.save.muted);
     this.input.onFirstGesture = () => {
       this.audio.init();
@@ -522,6 +523,7 @@ export class Game {
     writeSave(this.save, clientUpdatedAt);
     this.audio.setMuted(this.save.muted);
     this.input.setBindings(this.save.bindings);
+    this.input.setBindingsP2(this.save.bindingsP2);
     this.applyTouchSettings();
     if (this.scene instanceof SettingsScene) {
       this.setScene(new SettingsScene(this));

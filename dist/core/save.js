@@ -1,9 +1,10 @@
 /** Persistência local de progresso (localStorage) — campanha de 42 capítulos. */
-import { CHARACTER_ORDER } from '../data/characters.js?v=d7bd45e88846';
-import { ARC_COUNT, CHAPTERS_PER_ARC, MAX_STAGE } from '../data/stages.js?v=d7bd45e88846';
-import { ARCHIVE_ENTRY_IDS, backfillArchiveIds } from '../data/archive.js?v=d7bd45e88846';
-import { isRank } from './rank.js?v=d7bd45e88846';
-import { sanitizeBindings } from './bindings.js?v=d7bd45e88846';
+import { CHARACTER_ORDER } from '../data/characters.js?v=f9b7da500a2e';
+import { ARC_COUNT, CHAPTERS_PER_ARC, MAX_STAGE } from '../data/stages.js?v=f9b7da500a2e';
+import { ARCHIVE_ENTRY_IDS, backfillArchiveIds } from '../data/archive.js?v=f9b7da500a2e';
+import { isRank } from './rank.js?v=f9b7da500a2e';
+import { sanitizeBindings } from './bindings.js?v=f9b7da500a2e';
+import { defaultBindingsP2 } from './bindings.js?v=f9b7da500a2e';
 export const TOUCH_BUTTON_IDS = [
     'left',
     'right',
@@ -101,6 +102,7 @@ function sanitize(data) {
         touchDock: data.touchDock === 'top' ? 'top' : 'bottom',
         touchPositions: sanitizeTouchPositions(data.touchPositions),
         bindings: sanitizeBindings(data.bindings),
+        bindingsP2: sanitizeBindings(data.bindingsP2, defaultBindingsP2()),
         archive,
     };
 }
@@ -162,6 +164,7 @@ function migrateLegacy(data) {
         touchDock: data.touchDock === 'top' ? 'top' : 'bottom',
         touchPositions: sanitizeTouchPositions(data.touchPositions),
         bindings: sanitizeBindings(data.bindings),
+        bindingsP2: sanitizeBindings(data.bindingsP2, defaultBindingsP2()),
         archive: backfillArchiveIds(migratedCleared, maxStage),
     };
 }
@@ -183,6 +186,7 @@ export function defaultSave() {
         touchDock: 'bottom',
         touchPositions: null,
         bindings: sanitizeBindings(null),
+        bindingsP2: sanitizeBindings(null, defaultBindingsP2()),
         archive: [],
     };
 }
@@ -243,6 +247,7 @@ function migrateV2(data) {
         touchDock: data.touchDock === 'top' ? 'top' : 'bottom',
         touchPositions: sanitizeTouchPositions(data.touchPositions),
         bindings: sanitizeBindings(data.bindings),
+        bindingsP2: sanitizeBindings(data.bindingsP2, defaultBindingsP2()),
         archive: backfillArchiveIds(cleared, maxStage),
     };
 }

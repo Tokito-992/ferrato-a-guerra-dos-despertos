@@ -1,10 +1,10 @@
 /** Tutorial ilustrado de abertura: controles, combate, Câmara do Coração e celular. */
-import { TITLE_THEME_INDEX } from '../core/audio.js?v=d7bd45e88846';
-import { clamp, hexToRgba, TAU } from '../core/math.js?v=d7bd45e88846';
-import { drawTitleBackground } from '../render/backgrounds.js?v=d7bd45e88846';
-import { drawCharacterSilhouette } from '../render/characters.js?v=d7bd45e88846';
-import { drawHeart } from '../render/hearts.js?v=d7bd45e88846';
-import { FONTS, label, panel, roundRectPath } from '../render/theme.js?v=d7bd45e88846';
+import { TITLE_THEME_INDEX } from '../core/audio.js?v=f9b7da500a2e';
+import { clamp, hexToRgba, TAU } from '../core/math.js?v=f9b7da500a2e';
+import { drawTitleBackground } from '../render/backgrounds.js?v=f9b7da500a2e';
+import { drawCharacterSilhouette } from '../render/characters.js?v=f9b7da500a2e';
+import { drawHeart } from '../render/hearts.js?v=f9b7da500a2e';
+import { FONTS, label, panel, roundRectPath } from '../render/theme.js?v=f9b7da500a2e';
 function inside(box, x, y) {
     return x >= box.x && x <= box.x + box.w && y >= box.y && y <= box.y + box.h;
 }

@@ -1,5 +1,5 @@
 /** Sistema de partículas leve, com vários estilos visuais para habilidades. */
-import { clamp, easeOutCubic, rand, TAU } from './math.js?v=d7bd45e88846';
+import { clamp, easeOutCubic, rand, TAU } from './math.js?v=f9b7da500a2e';
 export class ParticleSystem {
     constructor() {
         this.items = [];

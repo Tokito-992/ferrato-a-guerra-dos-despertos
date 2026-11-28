@@ -1,7 +1,7 @@
 /** Inimigos comuns com IA própria por arquétipo. */
-import { clamp, rand, rectsOverlap, TAU } from '../core/math.js?v=d7bd45e88846';
-import { Combatant } from './combatant.js?v=d7bd45e88846';
-import { ENEMY_BASE, ELITE_DAMAGE_MULT, ELITE_HP_MULT } from '../data/enemies.js?v=d7bd45e88846';
+import { clamp, rand, rectsOverlap, TAU } from '../core/math.js?v=f9b7da500a2e';
+import { Combatant } from './combatant.js?v=f9b7da500a2e';
+import { ENEMY_BASE, ELITE_DAMAGE_MULT, ELITE_HP_MULT } from '../data/enemies.js?v=f9b7da500a2e';
 const NET_ENEMY_STATES = [
     'spawn',
     'chase',

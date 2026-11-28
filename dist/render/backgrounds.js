@@ -2,9 +2,9 @@
  * Cenários procedurais com parallax para as seis fases e para o menu.
  * Nenhuma imagem externa é usada: tudo é desenhado no Canvas.
  */
-import { clamp, hexToRgba, TAU } from '../core/math.js?v=d7bd45e88846';
-import { CHAPTERS_PER_ARC } from '../data/stages.js?v=d7bd45e88846';
-import { roundRectPath } from './theme.js?v=d7bd45e88846';
+import { clamp, hexToRgba, TAU } from '../core/math.js?v=f9b7da500a2e';
+import { CHAPTERS_PER_ARC } from '../data/stages.js?v=f9b7da500a2e';
+import { roundRectPath } from './theme.js?v=f9b7da500a2e';
 const W = 1280;
 const H = 720;
 /**

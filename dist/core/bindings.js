@@ -61,15 +61,64 @@ const DEFAULT_MOUSE = {
     mute: null,
     back: null,
 };
-export function defaultBindings() {
+/** Teclas padrão do jogador 2 no co-op local sem controle (metade direita). */
+const DEFAULT_KEYBOARD_P2 = {
+    left: ['ArrowLeft'],
+    right: ['ArrowRight'],
+    up: ['ArrowUp'],
+    down: ['ArrowDown'],
+    jump: ['Numpad0', 'RightShift'],
+    attack: ['Numpad1', 'Period'],
+    heavy: ['Numpad2', 'Slash'],
+    dash: ['Numpad3', 'Comma'],
+    ability: ['Numpad5', 'Semicolon'],
+    confirm: ['NumpadEnter'],
+    pause: ['NumpadDecimal'],
+    mute: ['NumpadSubtract'],
+    back: ['NumpadDivide'],
+};
+/** O jogador 2 não usa mouse. */
+const DEFAULT_MOUSE_P2 = {
+    left: null,
+    right: null,
+    up: null,
+    down: null,
+    jump: null,
+    attack: null,
+    heavy: null,
+    dash: null,
+    ability: null,
+    confirm: null,
+    pause: null,
+    mute: null,
+    back: null,
+};
+function buildBindings(keyboard, mouse) {
     const result = {};
     for (const action of BINDABLE_ACTIONS) {
         result[action] = {
-            keyboard: [...DEFAULT_KEYBOARD[action]],
-            mouse: DEFAULT_MOUSE[action],
+            keyboard: [...keyboard[action]],
+            mouse: mouse[action],
         };
     }
     return result;
+}
+function cloneBindings(source) {
+    const result = {};
+    for (const action of BINDABLE_ACTIONS) {
+        result[action] = {
+            keyboard: [...source[action].keyboard],
+            mouse: source[action].mouse,
+        };
+    }
+    return result;
+}
+export function defaultBindings() {
+    return buildBindings(DEFAULT_KEYBOARD, DEFAULT_MOUSE);
+}
+/** Padrões do jogador 2 (co-op local no teclado). */
+export function defaultBindingsP2() {
+    return buildBindings(DEFAULT_KEYBOARD_P2, DEFAULT_MOUSE_P2);
 }
 /** Escape é reservado para cancelar/voltar; F5 e F11/F12 são do navegador. */
 export function isReservedKey(code) {
@@ -90,17 +139,36 @@ function validMouseButton(value) {
     return value >= 0 && value <= 4 ? value : null;
 }
 /** Normaliza um save antigo ou adulterado, sempre devolvendo um mapa completo. */
-export function sanitizeBindings(value) {
-    const result = defaultBindings();
+export function sanitizeBindings(value, defaults = defaultBindings()) {
+    const result = cloneBindings(defaults);
     if (!value || typeof value !== 'object')
         return result;
+    // Formato atual: um objeto por ação ({ jump: { keyboard, mouse } }).
+    // O formato plano ({ keyboard: {...}, mouse: {...} }) é aceito por compatibilidade.
     const source = value;
-    const keyboard = source.keyboard && typeof source.keyboard === 'object'
+    const flatKeyboard = source.keyboard && typeof source.keyboard === 'object'
         ? source.keyboard
         : {};
-    const mouse = source.mouse && typeof source.mouse === 'object'
+    const flatMouse = source.mouse && typeof source.mouse === 'object'
         ? source.mouse
         : {};
+    const keyboard = {};
+    const mouse = {};
+    for (const action of BINDABLE_ACTIONS) {
+        const entry = source[action];
+        if (entry && typeof entry === 'object') {
+            const binding = entry;
+            if (Array.isArray(binding.keyboard))
+                keyboard[action] = binding.keyboard;
+            if (Object.prototype.hasOwnProperty.call(binding, 'mouse'))
+                mouse[action] = binding.mouse;
+            continue;
+        }
+        if (Array.isArray(flatKeyboard[action]))
+            keyboard[action] = flatKeyboard[action];
+        if (Object.prototype.hasOwnProperty.call(flatMouse, action))
+            mouse[action] = flatMouse[action];
+    }
     for (const action of BINDABLE_ACTIONS) {
         const rawKeys = keyboard[action];
         if (Array.isArray(rawKeys)) {
@@ -125,7 +193,7 @@ export function sanitizeBindings(value) {
         const binding = result[action];
         binding.keyboard = binding.keyboard.filter((code) => !usedKeys.has(code));
         if (binding.keyboard.length === 0) {
-            const fallback = DEFAULT_KEYBOARD[action].find((code) => !usedKeys.has(code));
+            const fallback = defaults[action].keyboard.find((code) => !usedKeys.has(code));
             if (fallback)
                 binding.keyboard.push(fallback);
         }
@@ -146,7 +214,7 @@ export function sanitizeBindings(value) {
     return result;
 }
 /** Troca a tecla de uma ação e devolve a tecla antiga para quem for deslocado. */
-export function assignKeyboardBinding(bindings, action, code) {
+export function assignKeyboardBinding(bindings, action, code, defaults = defaultBindings()) {
     if (isReservedKey(code))
         return;
     const previous = bindings[action].keyboard[0] ?? null;
@@ -167,7 +235,7 @@ export function assignKeyboardBinding(bindings, action, code) {
             for (const key of bindings[id].keyboard)
                 used.add(key);
         }
-        const fallback = [previous, ...DEFAULT_KEYBOARD[other]].find((key) => Boolean(key && key !== code && !used.has(key)));
+        const fallback = [previous, ...defaults[other].keyboard].find((key) => Boolean(key && key !== code && !used.has(key)));
         if (fallback)
             keys.push(fallback);
     }

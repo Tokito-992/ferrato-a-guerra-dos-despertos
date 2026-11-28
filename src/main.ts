@@ -159,8 +159,22 @@ try {
     }
   });
 
-  // Só revela o jogo depois que as fontes estiverem prontas (ou após um curto prazo).
-  const fontsReady = document.fonts?.ready ?? Promise.resolve();
+  // Pré-carrega as fontes locais antes de revelar o jogo: o canvas desenha
+  // texto e precisa da tipografia certa já no primeiro quadro.
+  const fontProbes = [
+    '600 16px "Cinzel"',
+    '900 16px "Cinzel"',
+    '400 16px "Rajdhani"',
+    '700 16px "Rajdhani"',
+    '400 16px "Share Tech Mono"',
+  ];
+  const fontSample = 'FERRATO · A Guerra dos Despertos — ÁÉÍÓÚÃÕÇ 0123456789';
+  const fontSet = document.fonts;
+  const fontsReady = fontSet
+    ? Promise.allSettled(fontProbes.map((probe) => fontSet.load(probe, fontSample))).then(
+        () => fontSet.ready,
+      )
+    : Promise.resolve();
   fontsReady.catch(() => undefined).finally(() => {
     window.setTimeout(hideLoading, 140);
   });

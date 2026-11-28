@@ -1,5 +1,5 @@
 /** Base compartilhada por jogador, inimigos e chefes. */
-import { clamp, TAU } from '../core/math.js?v=d7bd45e88846';
+import { clamp, TAU } from '../core/math.js?v=f9b7da500a2e';
 export class Combatant {
     constructor(x, y, w, h, maxHp) {
         this.vx = 0;

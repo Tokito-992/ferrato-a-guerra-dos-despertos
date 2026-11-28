@@ -1,11 +1,11 @@
 /** Seleção de arcos e capítulos: história, lore, dificuldade e chefe de cada fase. */
-import { CHARACTERS, CHARACTER_ORDER } from '../data/characters.js?v=d7bd45e88846';
-import { BOSSES } from '../data/bosses.js?v=d7bd45e88846';
-import { arcFinaleStage, arcFirstStage, ARC_COUNT, CHAPTERS_PER_ARC, getArcStages, getStage, MAX_STAGE, STAGE_ROMAN, } from '../data/stages.js?v=d7bd45e88846';
-import { clamp, hexToRgba } from '../core/math.js?v=d7bd45e88846';
-import { drawStageBackground } from '../render/backgrounds.js?v=d7bd45e88846';
-import { drawCharacterPortrait, drawCharacterSilhouette } from '../render/characters.js?v=d7bd45e88846';
-import { FONTS, bar, glow, label, panel, roundRectPath } from '../render/theme.js?v=d7bd45e88846';
+import { CHARACTERS, CHARACTER_ORDER } from '../data/characters.js?v=f9b7da500a2e';
+import { BOSSES } from '../data/bosses.js?v=f9b7da500a2e';
+import { arcFinaleStage, arcFirstStage, ARC_COUNT, CHAPTERS_PER_ARC, getArcStages, getStage, MAX_STAGE, STAGE_ROMAN, } from '../data/stages.js?v=f9b7da500a2e';
+import { clamp, hexToRgba } from '../core/math.js?v=f9b7da500a2e';
+import { drawStageBackground } from '../render/backgrounds.js?v=f9b7da500a2e';
+import { drawCharacterPortrait, drawCharacterSilhouette } from '../render/characters.js?v=f9b7da500a2e';
+import { FONTS, bar, glow, label, panel, roundRectPath } from '../render/theme.js?v=f9b7da500a2e';
 function inside(box, x, y) {
     return x >= box.x && x <= box.x + box.w && y >= box.y && y <= box.y + box.h;
 }

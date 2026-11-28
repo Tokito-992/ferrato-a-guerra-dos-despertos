@@ -1,25 +1,25 @@
 /** Cena principal: arena lateral, ondas, chefe, pausa, troca de herói e game over. */
-import { Camera } from '../core/camera.js?v=d7bd45e88846';
-import { ParticleSystem } from '../core/particles.js?v=d7bd45e88846';
-import { clamp, hexToRgba } from '../core/math.js?v=d7bd45e88846';
-import { rankColor, rankFromPressure, rankValue } from '../core/rank.js?v=d7bd45e88846';
-import { MAX_HEARTS } from '../core/save.js?v=d7bd45e88846';
-import { getStage, MAX_STAGE } from '../data/stages.js?v=d7bd45e88846';
-import { packInput, unpackInput } from '../core/online.js?v=d7bd45e88846';
-import { archiveBossId, archiveCreatureId, archivePhenomenonId, archivePlaceId, archiveRelicId, stageRelicKinds, } from '../data/archive.js?v=d7bd45e88846';
-import { Player } from '../entities/player.js?v=d7bd45e88846';
-import { Enemy } from '../entities/enemy.js?v=d7bd45e88846';
-import { Boss } from '../entities/boss.js?v=d7bd45e88846';
-import { Hazard, Projectile } from '../entities/projectiles.js?v=d7bd45e88846';
-import { StageObstacle, buildStageObstacles } from '../entities/obstacles.js?v=d7bd45e88846';
-import { drawStageBackground } from '../render/backgrounds.js?v=d7bd45e88846';
-import { drawCharacterPortrait, drawPlayer } from '../render/characters.js?v=d7bd45e88846';
-import { drawBoss, drawEnemy } from '../render/enemies.js?v=d7bd45e88846';
-import { drawHeart } from '../render/hearts.js?v=d7bd45e88846';
-import { visualStyle } from '../render/style.js?v=d7bd45e88846';
-import { FONTS, label, panel, roundRectPath } from '../render/theme.js?v=d7bd45e88846';
-import { drawHud } from '../ui/hud.js?v=d7bd45e88846';
-import { Menu } from '../ui/menu.js?v=d7bd45e88846';
+import { Camera } from '../core/camera.js?v=f9b7da500a2e';
+import { ParticleSystem } from '../core/particles.js?v=f9b7da500a2e';
+import { clamp, hexToRgba } from '../core/math.js?v=f9b7da500a2e';
+import { rankColor, rankFromPressure, rankValue } from '../core/rank.js?v=f9b7da500a2e';
+import { MAX_HEARTS } from '../core/save.js?v=f9b7da500a2e';
+import { getStage, MAX_STAGE } from '../data/stages.js?v=f9b7da500a2e';
+import { packInput, unpackInput } from '../core/online.js?v=f9b7da500a2e';
+import { archiveBossId, archiveCreatureId, archivePhenomenonId, archivePlaceId, archiveRelicId, stageRelicKinds, } from '../data/archive.js?v=f9b7da500a2e';
+import { Player } from '../entities/player.js?v=f9b7da500a2e';
+import { Enemy } from '../entities/enemy.js?v=f9b7da500a2e';
+import { Boss } from '../entities/boss.js?v=f9b7da500a2e';
+import { Hazard, Projectile } from '../entities/projectiles.js?v=f9b7da500a2e';
+import { StageObstacle, buildStageObstacles } from '../entities/obstacles.js?v=f9b7da500a2e';
+import { drawStageBackground } from '../render/backgrounds.js?v=f9b7da500a2e';
+import { drawCharacterPortrait, drawPlayer } from '../render/characters.js?v=f9b7da500a2e';
+import { drawBoss, drawEnemy } from '../render/enemies.js?v=f9b7da500a2e';
+import { drawHeart } from '../render/hearts.js?v=f9b7da500a2e';
+import { visualStyle } from '../render/style.js?v=f9b7da500a2e';
+import { FONTS, label, panel, roundRectPath } from '../render/theme.js?v=f9b7da500a2e';
+import { drawHud } from '../ui/hud.js?v=f9b7da500a2e';
+import { Menu } from '../ui/menu.js?v=f9b7da500a2e';
 function insideRect(rect, x, y) {
     return x >= rect.x && x <= rect.x + rect.w && y >= rect.y && y <= rect.y + rect.h;
 }

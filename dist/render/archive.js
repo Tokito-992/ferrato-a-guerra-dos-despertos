@@ -1,8 +1,8 @@
 /** Ícones procedurais do Arquivo do Véu. */
-import { CHARACTERS } from '../data/characters.js?v=d7bd45e88846';
-import { hexToRgba, mixColor, mulberry32, TAU } from '../core/math.js?v=d7bd45e88846';
-import { drawCharacterPortrait } from './characters.js?v=d7bd45e88846';
-import { glow, roundRectPath } from './theme.js?v=d7bd45e88846';
+import { CHARACTERS } from '../data/characters.js?v=f9b7da500a2e';
+import { hexToRgba, mixColor, mulberry32, TAU } from '../core/math.js?v=f9b7da500a2e';
+import { drawCharacterPortrait } from './characters.js?v=f9b7da500a2e';
+import { glow, roundRectPath } from './theme.js?v=f9b7da500a2e';
 const INK = '#06070d';
 function makeInk(accent) {
     return {

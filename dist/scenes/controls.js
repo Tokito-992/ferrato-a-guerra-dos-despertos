@@ -1,9 +1,9 @@
 /** Tela de personalização dos botões de teclado e mouse. */
-import { TITLE_THEME_INDEX } from '../core/audio.js?v=d7bd45e88846';
-import { ACTION_LABELS, BINDABLE_ACTIONS, assignKeyboardBinding, assignMouseBinding, defaultBindings, isReservedKey, keyLabel, mouseLabel, } from '../core/bindings.js?v=d7bd45e88846';
-import { hexToRgba } from '../core/math.js?v=d7bd45e88846';
-import { drawTitleBackground } from '../render/backgrounds.js?v=d7bd45e88846';
-import { FONTS, label, panel, roundRectPath } from '../render/theme.js?v=d7bd45e88846';
+import { TITLE_THEME_INDEX } from '../core/audio.js?v=f9b7da500a2e';
+import { ACTION_LABELS, BINDABLE_ACTIONS, assignKeyboardBinding, assignMouseBinding, defaultBindings, defaultBindingsP2, isReservedKey, keyLabel, mouseLabel, } from '../core/bindings.js?v=f9b7da500a2e';
+import { hexToRgba } from '../core/math.js?v=f9b7da500a2e';
+import { drawTitleBackground } from '../render/backgrounds.js?v=f9b7da500a2e';
+import { FONTS, label, panel, roundRectPath } from '../render/theme.js?v=f9b7da500a2e';
 function inside(box, x, y) {
     return x >= box.x && x <= box.x + box.w && y >= box.y && y <= box.y + box.h;
 }
@@ -19,6 +19,7 @@ export class ControlsScene {
     constructor(game) {
         this.game = game;
         this.device = 'keyboard';
+        this.player = 0;
         this.index = 0;
         this.t = 0;
         this.hover = -1;
@@ -41,9 +42,35 @@ export class ControlsScene {
         this.game.input.cancelCapture();
     }
     get actions() {
-        return this.device === 'keyboard' ? KEYBOARD_ACTIONS : MOUSE_ACTIONS;
+        if (this.device === 'mouse')
+            return MOUSE_ACTIONS;
+        return KEYBOARD_ACTIONS;
+    }
+    /** Conjunto de bindings em edição (P1 ou P2). */
+    get bindings() {
+        return this.player === 1 ? this.game.save.bindingsP2 : this.game.save.bindings;
+    }
+    get bindingsDefaults() {
+        return this.player === 1 ? defaultBindingsP2() : defaultBindings();
+    }
+    applyBindings() {
+        this.game.input.setBindings(this.game.save.bindings);
+        this.game.input.setBindingsP2(this.game.save.bindingsP2);
+    }
+    setPlayer(player) {
+        if (this.player === player)
+            return;
+        this.player = player;
+        // O P2 não tem mouse: ao trocar para ele, volta para o teclado.
+        if (player === 1)
+            this.device = 'keyboard';
+        this.index = Math.min(this.index, this.actions.length - 1);
+        this.hover = -1;
+        this.game.audio.sfx('select');
     }
     setDevice(device) {
+        if (device === 'mouse' && this.player === 1)
+            return;
         if (this.device === device)
             return;
         this.device = device;
@@ -91,16 +118,16 @@ export class ControlsScene {
                     this.game.setNotice('TECLA RESERVADA — ESCOLHA OUTRA', '#ff6a7a');
                     return;
                 }
-                assignKeyboardBinding(this.game.save.bindings, target, capture.code);
-                this.game.setNotice(`TECLADO · ${ACTION_LABELS[target]} → ${keyLabel(capture.code)}`, '#56e3ff', 2.4);
+                assignKeyboardBinding(this.bindings, target, capture.code, this.bindingsDefaults);
+                this.game.setNotice(`P${this.player + 1} TECLADO · ${ACTION_LABELS[target]} → ${keyLabel(capture.code)}`, '#56e3ff', 2.4);
             }
             else {
-                assignMouseBinding(this.game.save.bindings, target, capture.button);
+                assignMouseBinding(this.bindings, target, capture.button);
                 this.game.setNotice(capture.button === null
                     ? `MOUSE · ${ACTION_LABELS[target]} REMOVIDO`
                     : `MOUSE · ${ACTION_LABELS[target]} → ${mouseLabel(capture.button)}`, '#b48bff', 2.4);
             }
-            this.game.input.setBindings(this.game.save.bindings);
+            this.applyBindings();
             this.game.persist();
             this.game.audio.sfx('confirm');
         });
@@ -109,25 +136,43 @@ export class ControlsScene {
         const action = this.actions[this.index];
         if (!action)
             return;
-        if (this.game.save.bindings[action].mouse === null)
+        if (this.bindings[action].mouse === null)
             return;
-        assignMouseBinding(this.game.save.bindings, action, null);
-        this.game.input.setBindings(this.game.save.bindings);
+        assignMouseBinding(this.bindings, action, null);
+        this.applyBindings();
         this.game.persist();
         this.game.setNotice(`MOUSE · ${ACTION_LABELS[action]} REMOVIDO`, '#b48bff', 2.2);
         this.game.audio.sfx('ui');
     }
     resetAll() {
-        this.game.save.bindings = defaultBindings();
-        this.game.input.setBindings(this.game.save.bindings);
-        this.game.persist();
-        this.game.setNotice('TECLADO E MOUSE RESTAURADOS AO PADRÃO', '#56e3ff', 2.8);
+        if (this.player === 1) {
+            this.game.save.bindingsP2 = defaultBindingsP2();
+            this.applyBindings();
+            this.game.persist();
+            this.game.setNotice('TECLADO DO P2 RESTAURADO AO PADRÃO', '#56e3ff', 2.8);
+        }
+        else {
+            this.game.save.bindings = defaultBindings();
+            this.applyBindings();
+            this.game.persist();
+            this.game.setNotice('TECLADO E MOUSE RESTAURADOS AO PADRÃO', '#56e3ff', 2.8);
+        }
         this.game.audio.sfx('confirm');
     }
     handleClick(x, y) {
         const tab = this.tabRects.findIndex((rect) => inside(rect, x, y));
         if (tab >= 0) {
-            this.setDevice(tab === 0 ? 'keyboard' : 'mouse');
+            if (tab === 0) {
+                this.setPlayer(0);
+                this.setDevice('keyboard');
+            }
+            else if (tab === 1) {
+                this.setPlayer(1);
+            }
+            else {
+                this.setPlayer(0);
+                this.setDevice('mouse');
+            }
             return;
         }
         if (inside(this.resetRect, x, y)) {
@@ -156,10 +201,16 @@ export class ControlsScene {
         if (this.captureDevice)
             return;
         if (input.pressedCode('Digit1')) {
+            this.setPlayer(0);
             this.setDevice('keyboard');
             return;
         }
         if (input.pressedCode('Digit2')) {
+            this.setPlayer(1);
+            return;
+        }
+        if (input.pressedCode('Digit3')) {
+            this.setPlayer(0);
             this.setDevice('mouse');
             return;
         }
@@ -218,7 +269,7 @@ export class ControlsScene {
             spacing: 7,
             glow: 'rgba(180,139,255,0.42)',
         });
-        label(ctx, 'TECLADO E MOUSE · PERSONALIZE CADA BOTÃO', 92, 130, 10.5, 'rgba(180,139,255,0.8)', {
+        label(ctx, 'TECLADO DO P1 E DO P2 · PERSONALIZE CADA BOTÃO', 92, 130, 10.5, 'rgba(180,139,255,0.8)', {
             font: FONTS.mono,
             spacing: 1.8,
         });
@@ -228,9 +279,10 @@ export class ControlsScene {
             spacing: 1.1,
         });
         this.tabRects = [];
-        this.drawTab(ctx, LEFT_X, 164, 170, 36, 'TECLADO', 'keyboard', '#56e3ff', '1');
-        this.drawTab(ctx, LEFT_X + 182, 164, 170, 36, 'MOUSE', 'mouse', '#b48bff', '2');
-        label(ctx, '1 / 2 TROCAM A ABA', width - 92, 186, 9.5, 'rgba(190,198,220,0.45)', {
+        this.drawTab(ctx, LEFT_X, 164, 150, 36, 'P1 TECLADO', this.player === 0 && this.device === 'keyboard', '#56e3ff', '1');
+        this.drawTab(ctx, LEFT_X + 162, 164, 150, 36, 'P2 TECLADO', this.player === 1, '#8df4a8', '2');
+        this.drawTab(ctx, LEFT_X + 324, 164, 150, 36, 'MOUSE', this.player === 0 && this.device === 'mouse', '#b48bff', '3');
+        label(ctx, '1 / 2 / 3 TROCAM A ABA', width - 92, 186, 9.5, 'rgba(190,198,220,0.45)', {
             align: 'right',
             font: FONTS.mono,
             spacing: 1.1,
@@ -246,7 +298,7 @@ export class ControlsScene {
         this.rowRects = [];
         const actions = this.actions;
         const leftCount = Math.ceil(actions.length / 2);
-        const accent = this.device === 'keyboard' ? '#56e3ff' : '#b48bff';
+        const accent = this.device === 'mouse' ? '#b48bff' : this.player === 1 ? '#8df4a8' : '#56e3ff';
         actions.forEach((action, i) => {
             const inLeft = i < leftCount;
             const row = inLeft ? i : i - leftCount;
@@ -271,8 +323,7 @@ export class ControlsScene {
         if (this.captureDevice)
             this.drawCapture(ctx);
     }
-    drawTab(ctx, x, y, w, h, title, device, accent, badge) {
-        const active = this.device === device;
+    drawTab(ctx, x, y, w, h, title, active, accent, badge) {
         this.tabRects.push({ x, y, w, h });
         ctx.save();
         roundRectPath(ctx, x, y, w, h, 5);
@@ -295,10 +346,10 @@ export class ControlsScene {
     }
     bindingText(action) {
         if (this.device === 'keyboard') {
-            const labels = this.game.save.bindings[action].keyboard.map(keyLabel);
+            const labels = this.bindings[action].keyboard.map(keyLabel);
             return Array.from(new Set(labels)).join(' / ');
         }
-        return mouseLabel(this.game.save.bindings[action].mouse);
+        return mouseLabel(this.bindings[action].mouse);
     }
     drawRow(ctx, action, index, x, y, w, h, accent) {
         const selected = index === this.index;

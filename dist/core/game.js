@@ -1,31 +1,31 @@
 /** Núcleo do jogo: loop, troca de cenas, transições, hitstop e persistência. */
-import { CHARACTERS } from '../data/characters.js?v=d7bd45e88846';
-import { getStage, MAX_STAGE } from '../data/stages.js?v=d7bd45e88846';
-import { STORY } from '../data/story.js?v=d7bd45e88846';
-import { AudioEngine } from './audio.js?v=d7bd45e88846';
-import { Input } from './input.js?v=d7bd45e88846';
-import { ParticleSystem } from './particles.js?v=d7bd45e88846';
-import { loadSave, writeSave, TOUCH_BUTTON_IDS } from './save.js?v=d7bd45e88846';
-import { canFullscreen, toggleFullscreen } from './fullscreen.js?v=d7bd45e88846';
-import { needsIOSInstallGuide } from './platform.js?v=d7bd45e88846';
-import { cloudSync } from './cloud-sync.js?v=d7bd45e88846';
-import { showInstallGuide } from '../ui/install-guide.js?v=d7bd45e88846';
-import { showAccountPanel } from '../ui/account-panel.js?v=d7bd45e88846';
-import { clamp, hexToRgba } from './math.js?v=d7bd45e88846';
-import { FONTS, label, panel, roundRectPath } from '../render/theme.js?v=d7bd45e88846';
-import { TitleScene } from '../scenes/title.js?v=d7bd45e88846';
-import { CharacterSelectScene } from '../scenes/characterSelect.js?v=d7bd45e88846';
-import { MultiplayerScene } from '../scenes/multiplayer.js?v=d7bd45e88846';
-import { GameplayScene } from '../scenes/gameplay.js?v=d7bd45e88846';
-import { ComicScene } from '../scenes/comic.js?v=d7bd45e88846';
-import { OnlineWaitScene } from '../scenes/online-wait.js?v=d7bd45e88846';
-import { VictoryScene } from '../scenes/victory.js?v=d7bd45e88846';
-import { CreditsScene } from '../scenes/credits.js?v=d7bd45e88846';
-import { SettingsScene } from '../scenes/settings.js?v=d7bd45e88846';
-import { ControlsScene } from '../scenes/controls.js?v=d7bd45e88846';
-import { TutorialScene } from '../scenes/tutorial.js?v=d7bd45e88846';
-import { ArchiveScene } from '../scenes/archive.js?v=d7bd45e88846';
-import { ARCHIVE_ENTRY_IDS } from '../data/archive.js?v=d7bd45e88846';
+import { CHARACTERS } from '../data/characters.js?v=f9b7da500a2e';
+import { getStage, MAX_STAGE } from '../data/stages.js?v=f9b7da500a2e';
+import { STORY } from '../data/story.js?v=f9b7da500a2e';
+import { AudioEngine } from './audio.js?v=f9b7da500a2e';
+import { Input } from './input.js?v=f9b7da500a2e';
+import { ParticleSystem } from './particles.js?v=f9b7da500a2e';
+import { loadSave, writeSave, TOUCH_BUTTON_IDS } from './save.js?v=f9b7da500a2e';
+import { canFullscreen, toggleFullscreen } from './fullscreen.js?v=f9b7da500a2e';
+import { needsIOSInstallGuide } from './platform.js?v=f9b7da500a2e';
+import { cloudSync } from './cloud-sync.js?v=f9b7da500a2e';
+import { showInstallGuide } from '../ui/install-guide.js?v=f9b7da500a2e';
+import { showAccountPanel } from '../ui/account-panel.js?v=f9b7da500a2e';
+import { clamp, hexToRgba } from './math.js?v=f9b7da500a2e';
+import { FONTS, label, panel, roundRectPath } from '../render/theme.js?v=f9b7da500a2e';
+import { TitleScene } from '../scenes/title.js?v=f9b7da500a2e';
+import { CharacterSelectScene } from '../scenes/characterSelect.js?v=f9b7da500a2e';
+import { MultiplayerScene } from '../scenes/multiplayer.js?v=f9b7da500a2e';
+import { GameplayScene } from '../scenes/gameplay.js?v=f9b7da500a2e';
+import { ComicScene } from '../scenes/comic.js?v=f9b7da500a2e';
+import { OnlineWaitScene } from '../scenes/online-wait.js?v=f9b7da500a2e';
+import { VictoryScene } from '../scenes/victory.js?v=f9b7da500a2e';
+import { CreditsScene } from '../scenes/credits.js?v=f9b7da500a2e';
+import { SettingsScene } from '../scenes/settings.js?v=f9b7da500a2e';
+import { ControlsScene } from '../scenes/controls.js?v=f9b7da500a2e';
+import { TutorialScene } from '../scenes/tutorial.js?v=f9b7da500a2e';
+import { ArchiveScene } from '../scenes/archive.js?v=f9b7da500a2e';
+import { ARCHIVE_ENTRY_IDS } from '../data/archive.js?v=f9b7da500a2e';
 /** Posições normalizadas usadas quando não há layout livre salvo. */
 function presetTouchPositions(layout, dock) {
     const y = dock === 'top' ? 0.1 : 0.9;
@@ -121,6 +121,7 @@ export class Game {
         this.input = new Input(canvas);
         this.save = loadSave();
         this.input.setBindings(this.save.bindings);
+        this.input.setBindingsP2(this.save.bindingsP2);
         this.audio.setMuted(this.save.muted);
         this.input.onFirstGesture = () => {
             this.audio.init();
@@ -458,6 +459,7 @@ export class Game {
         writeSave(this.save, clientUpdatedAt);
         this.audio.setMuted(this.save.muted);
         this.input.setBindings(this.save.bindings);
+        this.input.setBindingsP2(this.save.bindingsP2);
         this.applyTouchSettings();
         if (this.scene instanceof SettingsScene) {
             this.setScene(new SettingsScene(this));

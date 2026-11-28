@@ -5,10 +5,10 @@
  * criatura, enfrenta o chefe, visita o capítulo ou encontra uma relíquia.
  * Heróis são revelados pelo desbloqueio narrativo de cada Desperto.
  */
-import { CHARACTER_ORDER, CHARACTERS } from './characters.js?v=d7bd45e88846';
-import { BOSSES } from './bosses.js?v=d7bd45e88846';
-import { ARC_COUNT, CHAPTERS_PER_ARC, STAGES, getArcStages, getStage } from './stages.js?v=d7bd45e88846';
-import { ENEMY_BASE } from './enemies.js?v=d7bd45e88846';
+import { CHARACTER_ORDER, CHARACTERS } from './characters.js?v=f9b7da500a2e';
+import { BOSSES } from './bosses.js?v=f9b7da500a2e';
+import { ARC_COUNT, CHAPTERS_PER_ARC, STAGES, getArcStages, getStage } from './stages.js?v=f9b7da500a2e';
+import { ENEMY_BASE } from './enemies.js?v=f9b7da500a2e';
 export const ARCHIVE_SECTIONS = [
     {
         id: 'heroes',

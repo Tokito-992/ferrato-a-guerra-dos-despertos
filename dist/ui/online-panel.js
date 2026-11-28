@@ -5,11 +5,11 @@
  * código. A cena de combate usa a mesma `OnlineSession` guardada no `Game`,
  * então o painel pode ser fechado durante o capítulo sem derrubar a conexão.
  */
-import { isCloudConfigured } from '../core/cloud-config.js?v=d7bd45e88846';
-import { clamp } from '../core/math.js?v=d7bd45e88846';
-import { OnlineSession } from '../core/online.js?v=d7bd45e88846';
-import { CHARACTER_ORDER, CHARACTERS } from '../data/characters.js?v=d7bd45e88846';
-import { getStage, MAX_STAGE } from '../data/stages.js?v=d7bd45e88846';
+import { isCloudConfigured } from '../core/cloud-config.js?v=f9b7da500a2e';
+import { clamp } from '../core/math.js?v=f9b7da500a2e';
+import { OnlineSession } from '../core/online.js?v=f9b7da500a2e';
+import { CHARACTER_ORDER, CHARACTERS } from '../data/characters.js?v=f9b7da500a2e';
+import { getStage, MAX_STAGE } from '../data/stages.js?v=f9b7da500a2e';
 let activePanel = null;
 function escapeHtml(value) {
     return value

@@ -1,8 +1,8 @@
 /** Chefes com múltiplos estágios, telegrafia e padrões únicos por fase. */
-import { clamp, rand, rectsOverlap, TAU } from '../core/math.js?v=d7bd45e88846';
-import { Combatant } from './combatant.js?v=d7bd45e88846';
-import { BOSSES } from '../data/bosses.js?v=d7bd45e88846';
-import { CHAPTERS_PER_ARC, getStage } from '../data/stages.js?v=d7bd45e88846';
+import { clamp, rand, rectsOverlap, TAU } from '../core/math.js?v=f9b7da500a2e';
+import { Combatant } from './combatant.js?v=f9b7da500a2e';
+import { BOSSES } from '../data/bosses.js?v=f9b7da500a2e';
+import { CHAPTERS_PER_ARC, getStage } from '../data/stages.js?v=f9b7da500a2e';
 const ATTACK_LABELS = {
     slam: 'PISADA',
     charge: 'INVESTIDA',

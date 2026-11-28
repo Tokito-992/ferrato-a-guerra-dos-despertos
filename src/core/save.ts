@@ -7,6 +7,7 @@ import { ARCHIVE_ENTRY_IDS, backfillArchiveIds } from '../data/archive.js';
 import { isRank } from './rank.js';
 import type { Rank } from './rank.js';
 import { sanitizeBindings } from './bindings.js';
+import { defaultBindingsP2 } from './bindings.js';
 import type { ControlBindings } from './bindings.js';
 
 export type TouchLayout = 'standard' | 'lefty';
@@ -68,6 +69,8 @@ export interface SaveData {
   touchPositions: TouchPositions | null;
   /** Teclas e botões do mouse personalizados pelo jogador. */
   bindings: ControlBindings;
+  /** Teclas do jogador 2 no co-op local por teclado. */
+  bindingsP2: ControlBindings;
   /** Registros já avistados no Arquivo do Véu (bestiário). */
   archive: string[];
 }
@@ -89,6 +92,7 @@ interface LegacySave {
   touchDock?: string;
   touchPositions?: Record<string, unknown> | null;
   bindings?: unknown;
+  bindingsP2?: unknown;
   archive?: unknown[];
 }
 
@@ -194,6 +198,7 @@ function sanitize(data: LegacySave): SaveData {
     touchDock: data.touchDock === 'top' ? 'top' : 'bottom',
     touchPositions: sanitizeTouchPositions(data.touchPositions),
     bindings: sanitizeBindings(data.bindings),
+    bindingsP2: sanitizeBindings(data.bindingsP2, defaultBindingsP2()),
     archive,
   };
 }
@@ -261,6 +266,7 @@ function migrateLegacy(data: LegacySave): SaveData {
     touchDock: data.touchDock === 'top' ? 'top' : 'bottom',
     touchPositions: sanitizeTouchPositions(data.touchPositions),
     bindings: sanitizeBindings(data.bindings),
+    bindingsP2: sanitizeBindings(data.bindingsP2, defaultBindingsP2()),
     archive: backfillArchiveIds(migratedCleared, maxStage),
   };
 }
@@ -283,6 +289,7 @@ export function defaultSave(): SaveData {
     touchDock: 'bottom',
     touchPositions: null,
     bindings: sanitizeBindings(null),
+    bindingsP2: sanitizeBindings(null, defaultBindingsP2()),
     archive: [],
   };
 }
@@ -355,6 +362,7 @@ function migrateV2(data: LegacySave): SaveData {
     touchDock: data.touchDock === 'top' ? 'top' : 'bottom',
     touchPositions: sanitizeTouchPositions(data.touchPositions),
     bindings: sanitizeBindings(data.bindings),
+    bindingsP2: sanitizeBindings(data.bindingsP2, defaultBindingsP2()),
     archive: backfillArchiveIds(cleared, maxStage),
   };
 }

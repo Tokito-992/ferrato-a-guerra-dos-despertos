@@ -5,8 +5,8 @@
  * pública; a proteção dos saves vem das políticas RLS criadas em
  * `supabase/schema.sql`.
  */
-import { sanitizeSave } from './save.js?v=d7bd45e88846';
-import { isCloudConfigured, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from './cloud-config.js?v=d7bd45e88846';
+import { sanitizeSave } from './save.js?v=f9b7da500a2e';
+import { isCloudConfigured, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from './cloud-config.js?v=f9b7da500a2e';
 export class CloudError extends Error {
     constructor(message, status = 0, code = '') {
         super(message);

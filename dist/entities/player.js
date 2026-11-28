@@ -1,8 +1,8 @@
 /** Jogador: movimentação, combos, dash, habilidades e passivas por personagem. */
-import { clamp, rand, rectsOverlap } from '../core/math.js?v=d7bd45e88846';
-import { Combatant } from './combatant.js?v=d7bd45e88846';
-import { getCharacter } from '../data/characters.js?v=d7bd45e88846';
-import { MOVESETS } from '../data/movesets.js?v=d7bd45e88846';
+import { clamp, rand, rectsOverlap } from '../core/math.js?v=f9b7da500a2e';
+import { Combatant } from './combatant.js?v=f9b7da500a2e';
+import { getCharacter } from '../data/characters.js?v=f9b7da500a2e';
+import { MOVESETS } from '../data/movesets.js?v=f9b7da500a2e';
 /** Cada Desperto tem uma assinatura sonora própria ao ativar a habilidade. */
 const ABILITY_SFX = {
     ravi: 'abilityRavi',

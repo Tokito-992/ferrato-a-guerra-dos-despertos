@@ -1,6 +1,6 @@
 /** Painel de conta: login, cadastro, recuperação e sincronização do save. */
-import { cloudSync } from '../core/cloud-sync.js?v=d7bd45e88846';
-import { MAX_STAGE } from '../data/stages.js?v=d7bd45e88846';
+import { cloudSync } from '../core/cloud-sync.js?v=f9b7da500a2e';
+import { MAX_STAGE } from '../data/stages.js?v=f9b7da500a2e';
 let activePanel = null;
 function escapeHtml(value) {
     return value

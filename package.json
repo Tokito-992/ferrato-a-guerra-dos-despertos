@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "build": "tsc && node scripts/cache-bust.mjs",
+    "build:portal": "npm run build && node scripts/build-portal.mjs",
     "typecheck": "tsc --noEmit",
     "serve": "node serve.mjs",
     "start": "node serve.mjs"

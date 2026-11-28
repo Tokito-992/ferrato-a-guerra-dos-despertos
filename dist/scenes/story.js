@@ -1,10 +1,10 @@
 /** Cutscenes de abertura e encerramento, com retratos e efeito de máquina de escrever. */
-import { STORY } from '../data/story.js?v=d7bd45e88846';
-import { CHARACTERS } from '../data/characters.js?v=d7bd45e88846';
-import { hexToRgba, TAU } from '../core/math.js?v=d7bd45e88846';
-import { drawStageBackground } from '../render/backgrounds.js?v=d7bd45e88846';
-import { drawCharacterPortrait } from '../render/characters.js?v=d7bd45e88846';
-import { FONTS, glow, label, panel } from '../render/theme.js?v=d7bd45e88846';
+import { STORY } from '../data/story.js?v=f9b7da500a2e';
+import { CHARACTERS } from '../data/characters.js?v=f9b7da500a2e';
+import { hexToRgba, TAU } from '../core/math.js?v=f9b7da500a2e';
+import { drawStageBackground } from '../render/backgrounds.js?v=f9b7da500a2e';
+import { drawCharacterPortrait } from '../render/characters.js?v=f9b7da500a2e';
+import { FONTS, glow, label, panel } from '../render/theme.js?v=f9b7da500a2e';
 const SPEAKER_META = {
     narrator: { name: 'NARRADOR', color: '#ffe6a3', role: 'A VOZ DO VÉU' },
     ferrato: { name: 'FERRATO', color: '#ff8ae2', role: 'CONSCIÊNCIA DO VÉU' },

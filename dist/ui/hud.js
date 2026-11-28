@@ -1,9 +1,9 @@
 /** HUD de combate: vida, habilidade, combo, ondas e chefe. */
-import { clamp, hexToRgba } from '../core/math.js?v=d7bd45e88846';
-import { rankColor } from '../core/rank.js?v=d7bd45e88846';
-import { FONTS, bar, glow, label, panel, roundRectPath } from '../render/theme.js?v=d7bd45e88846';
-import { drawCharacterPortrait } from '../render/characters.js?v=d7bd45e88846';
-import { drawHeart } from '../render/hearts.js?v=d7bd45e88846';
+import { clamp, hexToRgba } from '../core/math.js?v=f9b7da500a2e';
+import { rankColor } from '../core/rank.js?v=f9b7da500a2e';
+import { FONTS, bar, glow, label, panel, roundRectPath } from '../render/theme.js?v=f9b7da500a2e';
+import { drawCharacterPortrait } from '../render/characters.js?v=f9b7da500a2e';
+import { drawHeart } from '../render/hearts.js?v=f9b7da500a2e';
 const VIEW_W = 1280;
 const VIEW_H = 720;
 function bannerAlpha(b) {

@@ -6,16 +6,41 @@
  * obrigatório para iniciar o co-op local. A campanha segue direto para o
  * próximo capítulo, com as cutscenes em quadrinhos nos dois modos.
  */
-import { TITLE_THEME_INDEX } from '../core/audio.js?v=d7bd45e88846';
-import { CHARACTER_ORDER, CHARACTERS } from '../data/characters.js?v=d7bd45e88846';
-import { BOSSES } from '../data/bosses.js?v=d7bd45e88846';
-import { getStage, MAX_STAGE } from '../data/stages.js?v=d7bd45e88846';
-import { clamp, easeOutCubic, hexToRgba } from '../core/math.js?v=d7bd45e88846';
-import { drawTitleBackground } from '../render/backgrounds.js?v=d7bd45e88846';
-import { drawCharacterPortrait } from '../render/characters.js?v=d7bd45e88846';
-import { FONTS, label, panel, roundRectPath } from '../render/theme.js?v=d7bd45e88846';
-import { Menu } from '../ui/menu.js?v=d7bd45e88846';
-import { openOnlinePanel } from '../ui/online-panel.js?v=d7bd45e88846';
+import { TITLE_THEME_INDEX } from '../core/audio.js?v=f9b7da500a2e';
+import { CHARACTER_ORDER, CHARACTERS } from '../data/characters.js?v=f9b7da500a2e';
+import { BOSSES } from '../data/bosses.js?v=f9b7da500a2e';
+import { getStage, MAX_STAGE } from '../data/stages.js?v=f9b7da500a2e';
+import { clamp, easeOutCubic, hexToRgba } from '../core/math.js?v=f9b7da500a2e';
+import { drawTitleBackground } from '../render/backgrounds.js?v=f9b7da500a2e';
+import { drawCharacterPortrait } from '../render/characters.js?v=f9b7da500a2e';
+import { FONTS, label, panel, roundRectPath } from '../render/theme.js?v=f9b7da500a2e';
+import { Menu } from '../ui/menu.js?v=f9b7da500a2e';
+import { openOnlinePanel } from '../ui/online-panel.js?v=f9b7da500a2e';
+import { isPortalMode } from '../core/portal.js?v=f9b7da500a2e';
+import { keyLabel } from '../core/bindings.js?v=f9b7da500a2e';
+/** Legenda curta das teclas do P2, já refletindo o remapeamento do jogador. */
+function p2Legend(bindings) {
+    const k = (action) => keyLabel(bindings[action].keyboard[0] ?? '—');
+    return (`${k('left')}${k('right')}${k('up')}${k('down')} mover · ${k('jump')} pular · ` +
+        `${k('attack')} atacar · ${k('heavy')} pesado · ${k('dash')} dash · ${k('ability')} especial`);
+}
+const P2_KEYBOARD_STORAGE = 'ferrato_p2_keyboard_v1';
+function readP2Keyboard() {
+    try {
+        return window.localStorage.getItem(P2_KEYBOARD_STORAGE) === '1';
+    }
+    catch {
+        return false;
+    }
+}
+function writeP2Keyboard(enabled) {
+    try {
+        window.localStorage.setItem(P2_KEYBOARD_STORAGE, enabled ? '1' : '0');
+    }
+    catch {
+        // Sem localStorage o modo vale só para esta sessão.
+    }
+}
 function fitText(ctx, text, maxW, size) {
     ctx.save();
     ctx.font = `600 ${size}px ${FONTS.ui}`;
@@ -65,6 +90,7 @@ export class MultiplayerScene {
         this.intro = 0;
         this.lastP2 = false;
         this.lastOnline = false;
+        this.p2Keyboard = false;
         const max = clamp(game.save.maxStage, 1, MAX_STAGE);
         this.stageOptions = Array.from({ length: max }, (_, index) => index + 1);
         this.chapterIndex = this.stageOptions.length - 1;
@@ -83,12 +109,14 @@ export class MultiplayerScene {
         return this.partnerOptions[this.partnerIndex];
     }
     get canStart() {
-        return this.game.input.gamepadConnected(1);
+        return this.game.input.playerTwoReady();
     }
     enter() {
         this.game.audio.playMusic(TITLE_THEME_INDEX);
         this.game.audio.playAmbience('cosmic');
         this.intro = 0;
+        this.p2Keyboard = readP2Keyboard();
+        this.game.input.setKeyboardP2(this.p2Keyboard);
         this.lastP2 = this.canStart;
         this.lastOnline = this.game.onlineSession !== null;
         this.syncMenu();
@@ -118,6 +146,14 @@ export class MultiplayerScene {
                 height: 48,
             },
             {
+                id: 'p2input',
+                badge: 'IN',
+                label: this.p2Keyboard ? 'P2 NO TECLADO' : 'P2 NO CONTROLE',
+                detail: this.p2Keyboard ? 'TECLAS CONFIGURÁVEIS' : 'CONECTE UM 2º CONTROLE',
+                accent: '#ffd166',
+                height: 38,
+            },
+            {
                 id: 'start',
                 badge: '▶',
                 label: 'INICIAR CO-OP LOCAL',
@@ -144,6 +180,11 @@ export class MultiplayerScene {
                 height: 30,
             },
         ];
+        // Em portal não há sala online: fica só o co-op local.
+        if (isPortalMode()) {
+            this.menu.setItems(items.filter((item) => item.id !== 'online'), keepIndex);
+            return;
+        }
         this.menu.setItems(items, keepIndex);
     }
     cycleChapter(dir) {
@@ -227,6 +268,13 @@ export class MultiplayerScene {
                 break;
             case 'start':
                 this.start();
+                break;
+            case 'p2input':
+                this.p2Keyboard = !this.p2Keyboard;
+                this.game.input.setKeyboardP2(this.p2Keyboard);
+                writeP2Keyboard(this.p2Keyboard);
+                this.game.audio.sfx('select');
+                this.syncMenu();
                 break;
             case 'online':
                 openOnlinePanel(this.game);
@@ -322,7 +370,11 @@ export class MultiplayerScene {
             spacing: 1,
         });
         this.drawPartyCard(ctx, 104, 428, 246, 178, 'P1', p1Def, 'HERÓI DO CAPÍTULO', true);
-        this.drawPartyCard(ctx, 370, 428, 246, 178, 'P2', p2Def, this.canStart ? '2º CONTROLE CONECTADO' : '2º CONTROLE OFFLINE', this.canStart);
+        this.drawPartyCard(ctx, 370, 428, 246, 178, 'P2', p2Def, this.p2Keyboard
+            ? 'P2 NO TECLADO'
+            : this.canStart
+                ? '2º CONTROLE CONECTADO'
+                : '2º CONTROLE OFFLINE', this.canStart);
         // --------------------------------------------------------- painel de ação
         panel(ctx, 660, 150, 540, 474, {
             fill: 'rgba(5,8,16,0.72)',
@@ -337,38 +389,38 @@ export class MultiplayerScene {
         wrapped(ctx, 'Duas pessoas, um Véu. A party divide corações, ondas e a câmera; cada herói mantém seu próprio ritmo de combate.', 684, 206, 492, 17, 12.5, 'rgba(225,230,245,0.76)', 2);
         this.menu.draw(ctx, 684, 250, 492, {
             itemHeight: 46,
-            gap: 6,
+            gap: 4,
             size: 16,
             accent: accent,
         });
         ctx.strokeStyle = 'rgba(255,255,255,0.08)';
         ctx.beginPath();
-        ctx.moveTo(684, 520);
-        ctx.lineTo(1176, 520);
+        ctx.moveTo(684, 540);
+        ctx.lineTo(1176, 540);
         ctx.stroke();
-        label(ctx, 'COMO FUNCIONA', 684, 542, 9, hexToRgba(accent, 0.7), {
+        label(ctx, 'COMO FUNCIONA', 684, 560, 9, hexToRgba(accent, 0.7), {
             font: FONTS.mono,
             spacing: 1.5,
         });
-        label(ctx, 'P1 usa teclado, mouse ou o 1º controle.', 684, 562, 11.5, 'rgba(215,222,238,0.68)', {
+        label(ctx, 'P1 usa teclado, mouse ou o 1º controle.', 684, 578, 11.5, 'rgba(215,222,238,0.68)', {
             weight: 500,
         });
-        label(ctx, 'P2 usa o 2º controle — obrigatório para iniciar.', 684, 580, 11.5, 'rgba(215,222,238,0.68)', {
-            weight: 500,
-        });
-        label(ctx, 'Corações e reanimação são compartilhados.', 684, 598, 11.5, 'rgba(215,222,238,0.68)', {
+        label(ctx, this.p2Keyboard ? p2Legend(this.game.save.bindingsP2) : 'P2 usa o 2º controle — obrigatório para iniciar.', 684, 596, this.p2Keyboard ? 9.5 : 11.5, 'rgba(215,222,238,0.68)', this.p2Keyboard ? { font: FONTS.mono, spacing: 0.6 } : { weight: 500 });
+        label(ctx, 'Corações e reanimação são compartilhados.', 684, 614, 11.5, 'rgba(215,222,238,0.68)', {
             weight: 500,
         });
         // Sala online por código: cada jogador mantém o próprio save.
-        label(ctx, 'SALA ONLINE POR CÓDIGO', 684, 636, 9.5, hexToRgba('#56e3ff', 0.8), {
-            font: FONTS.mono,
-            spacing: 1.2,
-        });
-        label(ctx, 'HOST AUTORITATIVO · CADA JOGADOR MANTÉM O PRÓPRIO SAVE', 1176, 636, 8.5, 'rgba(170,178,200,0.42)', {
-            align: 'right',
-            font: FONTS.mono,
-            spacing: 0.8,
-        });
+        if (!isPortalMode()) {
+            label(ctx, 'SALA ONLINE POR CÓDIGO', 684, 636, 9.5, hexToRgba('#56e3ff', 0.8), {
+                font: FONTS.mono,
+                spacing: 1.2,
+            });
+            label(ctx, 'HOST AUTORITATIVO · CADA JOGADOR MANTÉM O PRÓPRIO SAVE', 1176, 636, 8.5, 'rgba(170,178,200,0.42)', {
+                align: 'right',
+                font: FONTS.mono,
+                spacing: 0.8,
+            });
+        }
         ctx.restore();
     }
     drawPartyCard(ctx, x, y, w, h, tag, def, status, online) {

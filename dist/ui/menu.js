@@ -1,6 +1,6 @@
 /** Menu navegável por teclado e mouse, usado em todas as telas. */
-import { hexToRgba } from '../core/math.js?v=d7bd45e88846';
-import { FONTS, label, roundRectPath } from '../render/theme.js?v=d7bd45e88846';
+import { hexToRgba } from '../core/math.js?v=f9b7da500a2e';
+import { FONTS, label, roundRectPath } from '../render/theme.js?v=f9b7da500a2e';
 export class Menu {
     constructor(items) {
         this.index = 0;

@@ -15,7 +15,19 @@ npm run serve
 
 > O jogo usa módulos ES. Abrir `index.html` direto por `file://` não funciona; sirva a pasta por HTTP.
 
-No GitHub Pages, publique a raiz do repositório (mantendo `index.html`, `styles/` e `dist/`). O `npm run build` versiona automaticamente os módulos e o CSS com `?v=<hash>` para que atualizações não fiquem presas no cache do navegador. O jogo continua funcionando 100% offline com save local; quando o jogador entra em uma conta, o save também é sincronizado com o Supabase (veja **Conta e save na nuvem**). As fontes do Google Fonts são opcionais (há fallbacks no CSS).
+No GitHub Pages, publique a raiz do repositório (mantendo `index.html`, `styles/` e `dist/`). O `npm run build` versiona automaticamente os módulos e o CSS com `?v=<hash>` para que atualizações não fiquem presas no cache do navegador. O jogo continua funcionando 100% offline com save local; quando o jogador entra em uma conta, o save também é sincronizado com o Supabase (veja **Conta e save na nuvem**).
+
+### Fontes locais e modo portal
+
+As três famílias tipográficas (Cinzel, Rajdhani e Share Tech Mono) são servidas de `styles/fonts/*.woff2` via `@font-face` em `styles/main.css`. O jogo **não faz nenhuma requisição externa**: roda em modo avião e dentro de iframes de portal.
+
+Em modo portal o jogo esconde a conta na nuvem e o co-op online, mantendo o save local e o co-op local:
+
+- `?portal=1` força o modo portal; `?portal=0` força o modo completo.
+- Rodar dentro de um iframe (como fazem CrazyGames, Poki, itch.io) ativa o modo automaticamente.
+- `window.FERRATO_PORTAL = true` antes do script também ativa.
+
+A detecção fica em `src/core/portal.ts` e é consultada por `isCloudConfigured()`, então nenhum código de Supabase é executado nesse modo.
 
 ## Controles
 
@@ -40,15 +52,31 @@ Menus também aceitam mouse (clique e hover).
 
 Em **CONFIGURAÇÕES → CONTROLES DE TECLADO E MOUSE** dá para trocar cada ação:
 
-- **TECLADO**: selecione a ação, aperte `ENTER`/`A` e pressione a tecla nova. A ação passa a usar apenas a tecla escolhida; `R` restaura todos os padrões.
+- **P1 TECLADO**: selecione a ação, aperte `ENTER`/`A` e pressione a tecla nova. A ação passa a usar apenas a tecla escolhida; `R` restaura todos os padrões.
+- **P2 TECLADO**: mesmo fluxo, para o jogador 2 do co-op local. O P2 não tem mouse.
 - **MOUSE**: selecione a ação e clique o botão desejado. `DELETE` remove a atribuição. Os botões do mouse só agem durante o combate; nos menus, o clique esquerdo continua sendo a interface.
-- `ESC` é reservado e sempre volta/cancela, mesmo depois de remapear outras teclas.
+- `1` / `2` / `3` trocam a aba; `ESC` é reservado e sempre volta/cancela, mesmo depois de remapear outras teclas.
+
+### Co-op local sem controle
+
+Em **MULTIJOGADOR**, o item **P2 NO CONTROLE** alterna para **P2 NO TECLADO** — não é preciso ter gamepad. A escolha fica salva e o `INICIAR CO-OP LOCAL` libera na hora.
+
+| Ação | P2 padrão |
+| --- | --- |
+| Mover | Setas |
+| Pular | `SHIFT DIREITO` (ou `NUM 0`) |
+| Ataque leve | `,` (ou `NUM 1`) |
+| Ataque pesado | `.` (ou `NUM 2`) |
+| Dash | `/` (ou `NUM 3`) |
+| Especial | `;` (ou `NUM 5`) |
+
+Nesse modo as setas pertencem ao P2: o P1 navega menus com `WASD`. Os dois podem jogar no mesmo teclado, ou um no teclado e outro no controle.
 
 Os padrões do mouse são: esquerdo = ataque leve, meio = dash e direito = ataque pesado. O mapeamento do controle (gamepad) continua fixo no padrão.
 
 ### No controle (Gamepad API)
 
-O primeiro controle conectado assume o jogador 1 automaticamente; o segundo fica reservado para o futuro co-op local. O navegador precisa reconhecer o controle como **Standard Gamepad** (Xbox, PlayStation e Switch Pro são compatíveis).
+O primeiro controle conectado assume o jogador 1 automaticamente; o segundo vira o jogador 2 do co-op local. O navegador precisa reconhecer o controle como **Standard Gamepad** (Xbox, PlayStation e Switch Pro são compatíveis).
 
 | Botão | Ação |
 | --- | --- |
@@ -277,4 +305,4 @@ Para republicar em outro repositório:
 
 ## Créditos
 
-Design, código, arte procedural e áudio procedural: projeto **Ferrato**. Tipografia opcional: Cinzel, Rajdhani e Share Tech Mono (Google Fonts), com fallbacks locais.
+Design, código, arte procedural e áudio procedural: projeto **Ferrato**. Tipografia: Cinzel, Rajdhani e Share Tech Mono, servidas localmente em `styles/fonts/` (Google Fonts, licença OFL).

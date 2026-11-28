@@ -5,12 +5,12 @@
  * Tudo nasce selado e só é revelado quando o jogador avista a criatura,
  * enfrenta o chefe, visita o capítulo ou encontra a relíquia.
  */
-import { TITLE_THEME_INDEX } from '../core/audio.js?v=d7bd45e88846';
-import { clamp, hexToRgba, TAU } from '../core/math.js?v=d7bd45e88846';
-import { drawArchiveBackground } from '../render/backgrounds.js?v=d7bd45e88846';
-import { drawArchiveIcon } from '../render/archive.js?v=d7bd45e88846';
-import { ARCHIVE_SECTIONS, archiveEntriesForSection, archiveEntryUnlocked, archiveSectionProgress, archiveTotalProgress, } from '../data/archive.js?v=d7bd45e88846';
-import { FONTS, label, roundRectPath } from '../render/theme.js?v=d7bd45e88846';
+import { TITLE_THEME_INDEX } from '../core/audio.js?v=f9b7da500a2e';
+import { clamp, hexToRgba, TAU } from '../core/math.js?v=f9b7da500a2e';
+import { drawArchiveBackground } from '../render/backgrounds.js?v=f9b7da500a2e';
+import { drawArchiveIcon } from '../render/archive.js?v=f9b7da500a2e';
+import { ARCHIVE_SECTIONS, archiveEntriesForSection, archiveEntryUnlocked, archiveSectionProgress, archiveTotalProgress, } from '../data/archive.js?v=f9b7da500a2e';
+import { FONTS, label, roundRectPath } from '../render/theme.js?v=f9b7da500a2e';
 const BOOK_X = 56;
 const BOOK_Y = 142;
 const BOOK_W = 1168;
